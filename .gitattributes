@@ -1,0 +1,2 @@
+artifacts/detector/epoch26_edge_weight_3.pth filter=lfs diff=lfs merge=lfs -text
+artifacts/training/best_long_run.pth filter=lfs diff=lfs merge=lfs -text

@@ -7,6 +7,8 @@ from PIL import Image, UnidentifiedImageError
 from ml.inference import load_detector, predict_image
 from backend.app.schemas.inspection import InspectionResponse
 
+from backend.app.db.repository import create_inspection
+from backend.app.db.session import SessionLocal
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -37,8 +39,18 @@ def inspect(request: Request, file: UploadFile):
         width, height = image.size
         detections = predict_image(request.app.state.detector, image)
 
-    return {
-        "width": width,
-        "height": height,
-        "detections": detections,
-    }
+    result = InspectionResponse(
+        width=width,
+        height=height,
+        detections=detections,
+    )
+
+    with SessionLocal() as session:
+        create_inspection(
+            session=session,
+            width=result.width,
+            height=result.height,
+            detections=[item.model_dump() for item in result.detections],
+        )
+
+    return result

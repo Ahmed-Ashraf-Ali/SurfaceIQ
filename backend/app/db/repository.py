@@ -26,8 +26,13 @@ def create_inspection(
         ],
     )
 
-    session.add(inspection)
-    session.commit()
+    try:
+        session.add(inspection)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+
     session.refresh(inspection)
 
     return inspection

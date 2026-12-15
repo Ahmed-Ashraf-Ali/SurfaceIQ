@@ -9,10 +9,16 @@ def create_inspection(
     width: int,
     height: int,
     detections: list[dict],
+    image_path: str,
+    verdict: str,
+    model_version: str,
 ) -> Inspection:
     inspection = Inspection(
         width=width,
         height=height,
+        image_path=image_path,
+        verdict=verdict,
+        model_version=model_version,
         detections=[
             Detection(
                 label=item["label"],
@@ -26,14 +32,8 @@ def create_inspection(
         ],
     )
 
-    try:
-        session.add(inspection)
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
-
-    session.refresh(inspection)
+    session.add(inspection)
+    session.flush()
 
     return inspection
 

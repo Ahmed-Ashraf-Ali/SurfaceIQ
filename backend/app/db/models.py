@@ -37,7 +37,20 @@ class Inspection(Base):
         Integer,
         nullable=False,
     )
+    image_path: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
 
+    verdict: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
+    model_version: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
     detections: Mapped[list["Detection"]] = relationship(
         back_populates="inspection",
         cascade="all, delete-orphan",

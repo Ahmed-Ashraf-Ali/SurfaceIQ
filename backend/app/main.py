@@ -1,7 +1,10 @@
+import logging
+
 from contextlib import asynccontextmanager
 import torch
 
-from fastapi import FastAPI, Request, UploadFile
+from fastapi import FastAPI, HTTPException, Request, UploadFile
+
 
 from ml.inference import load_detector, predict_image
 from backend.app.schemas.inspection import (
@@ -13,6 +16,15 @@ from backend.app.db.repository import create_inspection
 from backend.app.db.session import SessionLocal
 from backend.app.services.image_validation import validate_image_upload
 from backend.app.services.verdict import determine_verdict
+from backend.app.config import MODEL_VERSION
+
+from backend.app.services.image_storage import (
+    save_inspection_image,
+    delete_inspection_image,
+)
+
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -46,24 +58,80 @@ def inspect(request: Request, file: UploadFile):
 
     decision = determine_verdict(result.detections)
 
-    with SessionLocal() as session:
-        inspection = create_inspection(
-            session=session,
-            width=result.width,
-            height=result.height,
-            detections=[
-                item.model_dump()
-                for item in result.detections
-            ],
+    try:
+        image_path = save_inspection_image(file)
+
+    except OSError as error:
+        logger.exception("Failed to store inspection image.")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save the inspection image.",
+        ) from error
+
+    commit_started = False
+
+    try:
+        with SessionLocal() as session:
+            with session.begin():
+
+                inspection = create_inspection(
+                    session=session,
+                    width=result.width,
+                    height=result.height,
+                    detections=[
+                        item.model_dump()
+                        for item in result.detections
+                    ],
+                    image_path=image_path,
+                    verdict=decision.verdict,
+                    model_version=MODEL_VERSION,
+                )
+
+                response = SavedInspectionResponse(
+                    inspection_id=inspection.id,
+                    width=result.width,
+                    height=result.height,
+                    detections=result.detections,
+                    verdict=decision.verdict,
+                    defect_count=decision.defect_count,
+                )
+
+                commit_started = True
+
+    except Exception as error:
+        logger.exception(
+            "Inspection persistence failed for image %s",
+            image_path,
         )
 
-        inspection_id = inspection.id
+        if not commit_started:
+            try:
+                delete_inspection_image(image_path)
 
-    return SavedInspectionResponse(
-        inspection_id=inspection_id,
-        width=result.width,
-        height=result.height,
-        detections=result.detections,
-        verdict=decision.verdict,
-        defect_count=decision.defect_count,
-    )
+            except Exception:
+                logger.exception(
+                    "Failed to remove orphaned image %s",
+                    image_path,
+                )
+
+            raise HTTPException(
+                status_code=500,
+                detail="Unable to save the inspection result.",
+            ) from error
+
+        logger.warning(
+            "Image preserved because the database commit "
+            "outcome requires verification: %s",
+            image_path,
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Inspection save status is uncertain. "
+                "Please verify before retrying."
+            ),
+        ) from error
+
+    return response

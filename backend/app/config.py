@@ -55,3 +55,12 @@ ALLOWED_IMAGE_FORMATS = {
     ".jpeg": "JPEG",
     ".png": "PNG",
 }
+
+# Local inspection storage
+STORAGE_ROOT = PROJECT_ROOT / "storage"
+
+INSPECTION_STORAGE_DIR = STORAGE_ROOT / "inspections"
+
+
+# Active detector version
+MODEL_VERSION = "epoch26_edge_weight_3"

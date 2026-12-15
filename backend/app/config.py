@@ -1,0 +1,46 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+ENV_FILE = PROJECT_ROOT / ".env"
+
+load_dotenv(
+    dotenv_path=ENV_FILE,
+    override=False,
+    interpolate=False,
+)
+
+
+def get_required_env(name: str) -> str:
+    value = os.getenv(name)
+
+    if value is None or not value.strip():
+        raise RuntimeError(
+            f"Missing required environment variable: {name}. "
+            "Check your .env file."
+        )
+
+    return value
+
+
+DB_HOST = os.getenv("INSPECTION_DB_HOST", "127.0.0.1")
+
+DB_PORT = int(os.getenv("INSPECTION_DB_PORT", "5432"))
+
+DB_NAME = os.getenv(
+    "INSPECTION_DB_NAME",
+    "sheet_metal_inspection",
+)
+
+DB_USER = os.getenv(
+    "INSPECTION_DB_USER",
+    "inspection_app",
+)
+
+DB_PASSWORD = get_required_env(
+    "INSPECTION_DB_PASSWORD"
+)

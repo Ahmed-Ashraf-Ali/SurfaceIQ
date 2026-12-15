@@ -1,16 +1,21 @@
-import os
-
+from backend.app.config import (
+    DB_HOST,
+    DB_PORT,
+    DB_NAME,
+    DB_USER,
+    DB_PASSWORD,
+)
 from sqlalchemy import URL, create_engine
 from sqlalchemy.orm import sessionmaker
 
 
 database_url = URL.create(
     "postgresql+psycopg",
-    username="inspection_app",
-    password=os.environ["INSPECTION_DB_PASSWORD"],
-    host="127.0.0.1",
-    port=5432,
-    database="sheet_metal_inspection",
+    username=DB_USER,
+    password=DB_PASSWORD,
+    host=DB_HOST,
+    port=DB_PORT,
+    database=DB_NAME,
 )
 
 engine = create_engine(database_url)

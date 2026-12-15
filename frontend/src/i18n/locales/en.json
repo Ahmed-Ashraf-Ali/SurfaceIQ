@@ -1,0 +1,94 @@
+{
+  "app": {
+    "name": "SurfaceIQ",
+    "subtitle": "AI-Powered Visual Quality Inspection",
+    "initialized": "Frontend initialized successfully"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Try Again",
+    "back": "Back",
+    "viewDetails": "View Details",
+    "noData": "No data available"
+  },
+  "theme": {
+    "title": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "active": "Active theme"
+  },
+  "language": {
+    "title": "Language",
+    "english": "English",
+    "arabic": "العربية"
+  },
+  "navigation": {
+    "newInspection": "New Inspection",
+    "history": "Inspection History",
+    "settings": "Settings",
+    "logout": "Log Out"
+  },
+  "inspection": {
+    "title": "Surface Inspection",
+    "uploadTitle": "Upload Inspection Image",
+    "uploadDescription": "Drag and drop an image here or browse your files",
+    "browse": "Browse Files",
+    "supportedFormats": "BMP, JPG, JPEG and PNG",
+    "maximumSize": "Maximum file size: 10 MB",
+    "analyze": "Start Inspection",
+    "analyzing": "Analyzing image...",
+    "removeImage": "Remove Image",
+    "replaceImage": "Replace Image",
+    "results": "Inspection Results",
+    "inspectionId": "Inspection ID",
+    "defectCount": "Defect Count",
+    "confidence": "Confidence",
+    "resolution": "Resolution",
+    "modelVersion": "Model Version",
+    "inspectionDate": "Inspection Date",
+    "originalImage": "Original Image",
+    "detectedDefects": "Detected Defects",
+    "showBoxes": "Show Bounding Boxes"
+  },
+  "verdict": {
+    "pass": "PASS",
+    "defectFound": "DEFECT FOUND",
+    "error": "Inspection Error",
+    "pending": "Awaiting Inspection",
+    "noDefects": "No defects detected"
+  },
+  "defects": {
+    "scratch": "Scratch",
+    "dent": "Dent"
+  },
+  "assistant": {
+    "title": "SOP Assistant",
+    "generate": "Generate Explanation",
+    "generating": "Generating explanation...",
+    "sources": "SOP References",
+    "unavailable": "Explanation service is currently unavailable.",
+    "noEvidence": "No relevant SOP guidance was found."
+  },
+  "auth": {
+    "login": "Log In",
+    "username": "Username",
+    "password": "Password",
+    "inspector": "Inspector",
+    "supervisor": "Supervisor"
+  },
+  "errors": {
+    "unsupportedFormat": "Unsupported image format.",
+    "fileTooLarge": "The image must not exceed 10 MB.",
+    "emptyFile": "The uploaded file is empty.",
+    "corruptedImage": "The image is corrupted or unreadable.",
+    "formatMismatch": "Image content does not match its extension.",
+    "serverUnavailable": "Unable to connect to the inspection server.",
+    "inspectionFailed": "The inspection could not be completed.",
+    "saveFailed": "Unable to save the inspection.",
+    "saveUncertain": "Inspection save status is uncertain. Verify before retrying."
+  }
+}

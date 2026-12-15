@@ -139,3 +139,145 @@ h1 span {
   border-radius: 50%;
   background: var(--success);
 }
+
+/* ========================================
+   Language Switcher
+   ======================================== */
+
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+  padding: 5px;
+
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.language-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 96px;
+  min-height: 44px;
+
+  padding: 10px 20px;
+
+  border: none;
+  border-radius: 10px;
+
+  background-color: transparent;
+  color: var(--muted);
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+
+  cursor: pointer;
+
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.language-option:hover:not(.active) {
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.language-option.active {
+  background-color: #2563eb;
+  color: #ffffff;
+
+  box-shadow: 0 2px 6px rgb(37 99 235 / 20%);
+}
+
+.language-option:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.language-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .language-option {
+    min-width: 84px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-option {
+    transition: none;
+  }
+}
+
+/* ========================================
+   Arabic and RTL Support
+   ======================================== */
+
+html[lang="ar"] {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+html[lang="ar"] body {
+  line-height: 1.7;
+}
+
+html[lang="ar"] .subtitle {
+  line-height: 1.9;
+}
+
+html[lang="ar"] .status {
+  line-height: 1.6;
+}
+
+html[lang="ar"] .language-option {
+  line-height: 1.6;
+}
+
+/* ========================================
+   Responsive Welcome Screen
+   ======================================== */
+
+.welcome-card {
+  min-width: 0;
+}
+
+.status-dot {
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 16px;
+  }
+
+  .welcome-card {
+    padding: 32px 16px;
+    border-radius: 20px;
+  }
+
+  .welcome-card h1 {
+    font-size: 36px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+  }
+
+  .status {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+}

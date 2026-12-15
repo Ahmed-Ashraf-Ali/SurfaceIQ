@@ -1,14 +1,16 @@
+import { useTranslation } from "react-i18next";
 import { useTheme } from "../../hooks/useTheme";
 
 const options = ["light", "dark", "system"];
 
-export default function ThemeSwitcher({ labels }) {
+export default function ThemeSwitcher() {
+  const { t } = useTranslation();
   const { theme, changeTheme } = useTheme();
 
   return (
     <div
       role="group"
-      aria-label={labels.theme}
+      aria-label={t("theme.title")}
       className="
         inline-flex gap-1 rounded-xl
         border border-[var(--border)]
@@ -26,8 +28,10 @@ export default function ThemeSwitcher({ labels }) {
             aria-pressed={isActive}
             onClick={() => changeTheme(option)}
             className={`
+              min-h-11
               cursor-pointer rounded-lg
-              px-4 py-2 text-sm font-medium
+              px-3 sm:px-4 py-2
+              text-sm font-medium
               transition-colors duration-200
               focus-visible:outline-2
               focus-visible:outline-blue-500
@@ -38,7 +42,7 @@ export default function ThemeSwitcher({ labels }) {
               }
             `}
           >
-            {labels[option]}
+            {t(`theme.${option}`)}
           </button>
         );
       })}

@@ -1,0 +1,94 @@
+{
+  "app": {
+    "name": "SurfaceIQ",
+    "subtitle": "الفحص البصري للجودة بالذكاء الاصطناعي",
+    "initialized": "تم تشغيل الواجهة بنجاح"
+  },
+  "common": {
+    "loading": "جارٍ التحميل...",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "retry": "إعادة المحاولة",
+    "back": "رجوع",
+    "viewDetails": "عرض التفاصيل",
+    "noData": "لا توجد بيانات متاحة"
+  },
+  "theme": {
+    "title": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام",
+    "active": "المظهر الحالي"
+  },
+  "language": {
+    "title": "اللغة",
+    "english": "English",
+    "arabic": "العربية"
+  },
+  "navigation": {
+    "newInspection": "فحص جديد",
+    "history": "سجل الفحوصات",
+    "settings": "الإعدادات",
+    "logout": "تسجيل الخروج"
+  },
+  "inspection": {
+    "title": "فحص الأسطح",
+    "uploadTitle": "رفع صورة للفحص",
+    "uploadDescription": "اسحب الصورة وأفلتها هنا أو اخترها من جهازك",
+    "browse": "اختيار ملف",
+    "supportedFormats": "BMP وJPG وJPEG وPNG",
+    "maximumSize": "الحد الأقصى لحجم الملف: 10 ميجابايت",
+    "analyze": "بدء الفحص",
+    "analyzing": "جارٍ تحليل الصورة...",
+    "removeImage": "إزالة الصورة",
+    "replaceImage": "استبدال الصورة",
+    "results": "نتائج الفحص",
+    "inspectionId": "رقم الفحص",
+    "defectCount": "عدد العيوب",
+    "confidence": "درجة الثقة",
+    "resolution": "دقة الصورة",
+    "modelVersion": "إصدار النموذج",
+    "inspectionDate": "تاريخ الفحص",
+    "originalImage": "الصورة الأصلية",
+    "detectedDefects": "العيوب المكتشفة",
+    "showBoxes": "إظهار مربعات تحديد العيوب"
+  },
+  "verdict": {
+    "pass": "اجتاز الفحص",
+    "defectFound": "تم اكتشاف عيوب",
+    "error": "خطأ في الفحص",
+    "pending": "بانتظار الفحص",
+    "noDefects": "لم يتم اكتشاف عيوب"
+  },
+  "defects": {
+    "scratch": "خدش",
+    "dent": "انبعاج"
+  },
+  "assistant": {
+    "title": "مساعد إجراءات التشغيل القياسية",
+    "generate": "إنشاء تفسير",
+    "generating": "جارٍ إنشاء التفسير...",
+    "sources": "مراجع إجراءات التشغيل القياسية",
+    "unavailable": "خدمة التفسير غير متاحة حاليًا.",
+    "noEvidence": "لم يتم العثور على إرشادات ذات صلة في إجراءات التشغيل القياسية."
+  },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "inspector": "مفتش الجودة",
+    "supervisor": "المشرف"
+  },
+  "errors": {
+    "unsupportedFormat": "صيغة الصورة غير مدعومة.",
+    "fileTooLarge": "يجب ألا يتجاوز حجم الصورة 10 ميجابايت.",
+    "emptyFile": "الملف المرفوع فارغ.",
+    "corruptedImage": "الصورة تالفة أو غير قابلة للقراءة.",
+    "formatMismatch": "محتوى الصورة لا يتطابق مع امتداد الملف.",
+    "serverUnavailable": "تعذر الاتصال بخادم الفحص.",
+    "inspectionFailed": "تعذر إكمال عملية الفحص.",
+    "saveFailed": "تعذر حفظ نتيجة الفحص.",
+    "saveUncertain": "حالة حفظ الفحص غير مؤكدة. يرجى التحقق قبل إعادة المحاولة."
+  }
+}

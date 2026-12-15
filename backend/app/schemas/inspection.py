@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Detection(BaseModel):
@@ -14,3 +14,29 @@ class InspectionResponse(BaseModel):
     width: int = Field(gt=0)
     height: int = Field(gt=0)
     detections: list[Detection]
+
+class SavedInspectionResponse(InspectionResponse):
+    inspection_id: int = Field(gt=0)
+
+    verdict: Literal["PASS", "DEFECT FOUND"]
+
+    defect_count: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def validate_inspection_result(self) -> Self:
+        if self.defect_count != len(self.detections):
+            raise ValueError(
+                "Defect count must match the number of detections."
+            )
+
+        if self.verdict == "PASS" and self.defect_count > 0:
+            raise ValueError(
+                "A PASS inspection cannot contain defects."
+            )
+
+        if self.verdict == "DEFECT FOUND" and self.defect_count == 0:
+            raise ValueError(
+                "A DEFECT FOUND inspection must contain defects."
+            )
+
+        return self

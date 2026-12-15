@@ -44,3 +44,14 @@ DB_USER = os.getenv(
 DB_PASSWORD = get_required_env(
     "INSPECTION_DB_PASSWORD"
 )
+
+
+# Image upload settings
+MAX_UPLOAD_BYTES = 10_000_000
+
+ALLOWED_IMAGE_FORMATS = {
+    ".bmp": "BMP",
+    ".jpg": "JPEG",
+    ".jpeg": "JPEG",
+    ".png": "PNG",
+}

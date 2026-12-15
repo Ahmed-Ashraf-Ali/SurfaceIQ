@@ -15,7 +15,7 @@ SCORE_THRESHOLDS = {1: 0.88, 2: 0.24}
 
 
 def load_detector(device):
-    model = build_model().to(device)
+    model = build_model(pretrained=False).to(device)
     weights = torch.load(CHECKPOINT, map_location=device, weights_only=True)
     model.load_state_dict(weights, strict=True)
     model.roi_heads.score_thresh = 0.0

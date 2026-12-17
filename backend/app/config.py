@@ -79,3 +79,10 @@ CORS_ORIGINS = [
 # OpenAI configuration (optional; detection works without it)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna").strip()
+
+# Auth configuration
+AUTH_SECRET_KEY = os.getenv(
+    "AUTH_SECRET_KEY",
+    "dev-only-insecure-surfaceiq-secret-change-in-env",
+).strip()
+AUTH_TOKEN_TTL_SECONDS = int(os.getenv("AUTH_TOKEN_TTL_SECONDS", "86400"))

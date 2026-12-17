@@ -35,6 +35,10 @@ function getPageTitleKey(pathname) {
     }
   }
 
+  if (pathname === "/login") {
+    return "auth.login";
+  }
+
   if (pathname === "/") {
     return "navigation.newInspection";
   }

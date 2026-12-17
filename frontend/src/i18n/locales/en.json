@@ -92,7 +92,16 @@
     "username": "Username",
     "password": "Password",
     "inspector": "Inspector",
-    "supervisor": "Supervisor"
+    "supervisor": "Supervisor",
+    "title": "Sign in to SurfaceIQ",
+    "subtitle": "Enter your credentials to inspect sheet metal surfaces and review records.",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid username or password.",
+    "forbidden": "You do not have permission to view this inspection.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "demoAccounts": "Local Demo Accounts",
+    "scopeInspector": "Own inspections only",
+    "scopeSupervisor": "All inspections"
   },
   "errors": {
     "unsupportedFormat": "Unsupported image format.",

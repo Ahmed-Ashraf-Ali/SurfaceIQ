@@ -2,7 +2,7 @@
 from sqlalchemy import func
 from sqlalchemy.orm import Session, selectinload
 
-from backend.app.db.models import Inspection, Detection
+from backend.app.db.models import Detection, Inspection, User
 
 
 def create_inspection(
@@ -13,6 +13,7 @@ def create_inspection(
     image_path: str,
     verdict: str,
     model_version: str,
+    user_id: int | None = None,
 ) -> Inspection:
     inspection = Inspection(
         width=width,
@@ -20,6 +21,7 @@ def create_inspection(
         image_path=image_path,
         verdict=verdict,
         model_version=model_version,
+        user_id=user_id,
         detections=[
             Detection(
                 label=item["label"],
@@ -45,7 +47,10 @@ def get_inspection(
 ) -> Inspection | None:
     return (
         session.query(Inspection)
-        .options(selectinload(Inspection.detections))
+        .options(
+            selectinload(Inspection.detections),
+            selectinload(Inspection.user),
+        )
         .filter(Inspection.id == inspection_id)
         .first()
     )
@@ -55,16 +60,59 @@ def get_inspections(
     session: Session,
     skip: int = 0,
     limit: int = 20,
+    user_id: int | None = None,
 ) -> list[Inspection]:
+    query = session.query(Inspection).options(
+        selectinload(Inspection.detections),
+        selectinload(Inspection.user),
+    )
+    if user_id is not None:
+        query = query.filter(Inspection.user_id == user_id)
+
     return (
-        session.query(Inspection)
-        .options(selectinload(Inspection.detections))
-        .order_by(Inspection.created_at.desc(), Inspection.id.desc())
+        query.order_by(Inspection.created_at.desc(), Inspection.id.desc())
         .offset(skip)
         .limit(limit)
         .all()
     )
 
 
-def count_inspections(session: Session) -> int:
-    return int(session.query(func.count(Inspection.id)).scalar() or 0)
+def count_inspections(
+    session: Session,
+    user_id: int | None = None,
+) -> int:
+    query = session.query(func.count(Inspection.id))
+    if user_id is not None:
+        query = query.filter(Inspection.user_id == user_id)
+    return int(query.scalar() or 0)
+
+
+def get_user_by_username(
+    session: Session,
+    username: str,
+) -> User | None:
+    return (
+        session.query(User)
+        .filter(User.username == username)
+        .first()
+    )
+
+
+def create_user(
+    session: Session,
+    username: str,
+    password_hash: str,
+    role: str,
+) -> User:
+    user = User(
+        username=username,
+        password_hash=password_hash,
+        role=role,
+    )
+    session.add(user)
+    session.flush()
+    return user
+
+
+def count_users(session: Session) -> int:
+    return int(session.query(func.count(User.id)).scalar() or 0)

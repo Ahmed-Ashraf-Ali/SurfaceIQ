@@ -1,12 +1,14 @@
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, LogOut, UserCheck } from "lucide-react";
 
 import { navigationItems } from "../../config/navigation";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function Sidebar({ collapsed, onToggle }) {
   const { t, i18n } = useTranslation();
+  const { user, logout } = useAuth();
 
   const isRTL = i18n.dir() === "rtl";
 
@@ -71,6 +73,37 @@ export default function Sidebar({ collapsed, onToggle }) {
           );
         })}
       </nav>
+
+      {user && (
+        <div className="mt-auto border-t border-[var(--border)] p-3">
+          {!collapsed && (
+            <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-[var(--background)] px-3 py-2.5">
+              <UserCheck size={18} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-[var(--text)]" dir="ltr">
+                  {user.username}
+                </p>
+                <p className="text-xs text-[var(--muted)]">
+                  {t(`auth.${user.role}`)}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={logout}
+            aria-label={t("navigation.logout")}
+            title={collapsed ? t("navigation.logout") : undefined}
+            className={`flex w-full min-h-11 cursor-pointer items-center rounded-xl text-sm font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger-background)] ${
+              collapsed ? "justify-center px-0" : "gap-3 px-4"
+            }`}
+          >
+            <LogOut size={19} aria-hidden="true" />
+            {!collapsed && <span>{t("navigation.logout")}</span>}
+          </button>
+        </div>
+      )}
     </aside>
   );
 }

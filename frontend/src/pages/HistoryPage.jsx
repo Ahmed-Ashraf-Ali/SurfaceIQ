@@ -10,11 +10,10 @@ import {
   ScanLine,
   ArrowUpRight,
   ArrowUpLeft,
-  ImageOff,
 } from "lucide-react";
 
+import AuthorizedImage from "../components/common/AuthorizedImage";
 import {
-  getInspectionImageUrl,
   InspectionApiError,
   listInspections,
 } from "../api/inspections";
@@ -194,7 +193,6 @@ export default function HistoryPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {filteredItems.map((item) => {
             const isPass = item.verdict === "PASS";
-            const thumbUrl = getInspectionImageUrl(item.image_url);
 
             return (
               <article
@@ -202,20 +200,11 @@ export default function HistoryPage() {
                 className="flex gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs transition-colors hover:border-[var(--primary)]"
               >
                 <div className="flex h-24 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)]">
-                  {thumbUrl ? (
-                    <img
-                      src={thumbUrl}
-                      alt={`${t("inspection.inspectionId")} #${item.inspection_id}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <ImageOff
-                      size={22}
-                      className="text-[var(--muted)]"
-                      aria-hidden="true"
-                    />
-                  )}
+                  <AuthorizedImage
+                    imagePath={item.image_url}
+                    alt={`${t("inspection.inspectionId")} #${item.inspection_id}`}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
 
                 <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
@@ -229,6 +218,12 @@ export default function HistoryPage() {
                         {formatInspectionDate(
                           item.created_at,
                           i18n.resolvedLanguage,
+                        )}
+                        {item.owner_username && (
+                          <>
+                            {" · "}
+                            <bdi dir="ltr">{item.owner_username}</bdi>
+                          </>
                         )}
                       </p>
                     </div>

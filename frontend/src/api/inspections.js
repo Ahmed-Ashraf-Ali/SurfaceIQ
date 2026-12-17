@@ -1,8 +1,19 @@
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
-).replace(/\/+$/, "");
+import {
+  API_BASE_URL,
+  getAuthHeaders,
+  notifyUnauthorized,
+  resolveApiUrl,
+} from "./client";
 
-function mapInspectionErrorKey(status, detail = "") {
+function mapInspectionErrorKey(status, detail = "", fallbackKey = "errors.inspectionFailed") {
+  if (status === 401) {
+    return "auth.sessionExpired";
+  }
+
+  if (status === 403) {
+    return "auth.forbidden";
+  }
+
   const normalized = detail.toLowerCase();
 
   if (status === 415) {
@@ -32,7 +43,7 @@ function mapInspectionErrorKey(status, detail = "") {
     }
   }
 
-  return "errors.inspectionFailed";
+  return fallbackKey;
 }
 
 export class InspectionApiError extends Error {
@@ -45,20 +56,19 @@ export class InspectionApiError extends Error {
   }
 }
 
-/**
- * Upload a single sheet-metal image to POST /inspect and return the saved result.
- */
-export async function inspectImage(file) {
-  const formData = new FormData();
-  formData.append("file", file);
-
+async function requestJson(path, { method = "GET", body, signal, fallbackErrorKey }) {
   let response;
   try {
-    response = await fetch(`${API_BASE_URL}/inspect`, {
-      method: "POST",
-      body: formData,
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers: getAuthHeaders(),
+      body,
+      signal,
     });
   } catch (error) {
+    if (error?.name === "AbortError") {
+      throw error;
+    }
     throw new InspectionApiError(
       "errors.serverUnavailable",
       null,
@@ -74,9 +84,12 @@ export async function inspectImage(file) {
   }
 
   if (!response.ok) {
+    if (response.status === 401) {
+      notifyUnauthorized();
+    }
     const detail = typeof payload?.detail === "string" ? payload.detail : "";
     throw new InspectionApiError(
-      mapInspectionErrorKey(response.status, detail),
+      mapInspectionErrorKey(response.status, detail, fallbackErrorKey),
       response.status,
       detail,
     );
@@ -85,15 +98,47 @@ export async function inspectImage(file) {
   return payload;
 }
 
+export async function inspectImage(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  return requestJson("/inspect", {
+    method: "POST",
+    body: formData,
+    fallbackErrorKey: "errors.inspectionFailed",
+  });
+}
+
 export function getInspectionImageUrl(imagePath) {
-  if (!imagePath) {
+  return resolveApiUrl(imagePath);
+}
+
+export async function fetchInspectionImageBlobUrl(imagePath, { signal } = {}) {
+  const url = getInspectionImageUrl(imagePath);
+  if (!url) {
     return "";
   }
-  if (/^https?:\/\//i.test(imagePath)) {
-    return imagePath;
+
+  const response = await fetch(url, {
+    headers: getAuthHeaders(),
+    signal,
+  });
+
+  if (response.status === 401) {
+    notifyUnauthorized();
+    throw new InspectionApiError("auth.sessionExpired", 401, "");
   }
-  const normalized = imagePath.startsWith("/") ? imagePath : `/${imagePath}`;
-  return `${API_BASE_URL}${normalized}`;
+
+  if (!response.ok) {
+    throw new InspectionApiError(
+      response.status === 403 ? "auth.forbidden" : "errors.detailsLoadFailed",
+      response.status,
+      "",
+    );
+  }
+
+  const blob = await response.blob();
+  return URL.createObjectURL(blob);
 }
 
 export async function listInspections({
@@ -101,75 +146,21 @@ export async function listInspections({
   limit = 50,
   signal,
 } = {}) {
-  let response;
-  try {
-    response = await fetch(
-      `${API_BASE_URL}/inspections?skip=${encodeURIComponent(skip)}&limit=${encodeURIComponent(limit)}`,
-      { signal },
-    );
-  } catch (error) {
-    if (error?.name === "AbortError") {
-      throw error;
-    }
-    throw new InspectionApiError(
-      "errors.serverUnavailable",
-      null,
-      error?.message || "",
-    );
-  }
-
-  let payload = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
-  }
-
-  if (!response.ok) {
-    const detail = typeof payload?.detail === "string" ? payload.detail : "";
-    throw new InspectionApiError(
-      "errors.historyLoadFailed",
-      response.status,
-      detail,
-    );
-  }
-
-  return payload;
+  return requestJson(
+    `/inspections?skip=${encodeURIComponent(skip)}&limit=${encodeURIComponent(limit)}`,
+    {
+      signal,
+      fallbackErrorKey: "errors.historyLoadFailed",
+    },
+  );
 }
 
 export async function getInspectionById(inspectionId, { signal } = {}) {
-  let response;
-  try {
-    response = await fetch(
-      `${API_BASE_URL}/inspections/${encodeURIComponent(inspectionId)}`,
-      { signal },
-    );
-  } catch (error) {
-    if (error?.name === "AbortError") {
-      throw error;
-    }
-    throw new InspectionApiError(
-      "errors.serverUnavailable",
-      null,
-      error?.message || "",
-    );
-  }
-
-  let payload = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
-  }
-
-  if (!response.ok) {
-    const detail = typeof payload?.detail === "string" ? payload.detail : "";
-    throw new InspectionApiError(
-      "errors.detailsLoadFailed",
-      response.status,
-      detail,
-    );
-  }
-
-  return payload;
+  return requestJson(
+    `/inspections/${encodeURIComponent(inspectionId)}`,
+    {
+      signal,
+      fallbackErrorKey: "errors.detailsLoadFailed",
+    },
+  );
 }

@@ -6,9 +6,9 @@ import { AlertCircle, ArrowLeft, ArrowRight, ImageOff } from "lucide-react";
 import NotFoundPage from "./NotFoundPage";
 import InspectionCanvas from "../components/inspection/InspectionCanvas";
 import InspectionSummary from "../components/inspection/InspectionSummary";
+import { useAuthorizedImageUrl } from "../hooks/useAuthorizedImageUrl";
 import {
   getInspectionById,
-  getInspectionImageUrl,
   InspectionApiError,
 } from "../api/inspections";
 
@@ -75,11 +75,13 @@ export default function InspectionDetailsPage() {
     return () => controller.abort();
   }, [isValidId, loadInspection, reloadNonce]);
 
+  const { blobUrl: imageUrl, failed: imageFailed } = useAuthorizedImageUrl(
+    inspection?.image_url,
+  );
+
   if (!isValidId) {
     return <NotFoundPage />;
   }
-
-  const imageUrl = getInspectionImageUrl(inspection?.image_url);
 
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-5">
@@ -141,7 +143,7 @@ export default function InspectionDetailsPage() {
         </div>
       ) : inspection ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)] lg:items-start">
-          {imageUrl ? (
+          {imageUrl && !imageFailed ? (
             <InspectionCanvas
               imageUrl={imageUrl}
               altText={`${t("inspection.inspectionId")} #${inspection.inspection_id}`}

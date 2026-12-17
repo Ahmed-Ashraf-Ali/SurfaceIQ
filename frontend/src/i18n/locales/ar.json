@@ -92,7 +92,16 @@
     "username": "اسم المستخدم",
     "password": "كلمة المرور",
     "inspector": "مفتش الجودة",
-    "supervisor": "المشرف"
+    "supervisor": "المشرف",
+    "title": "تسجيل الدخول إلى SurfaceIQ",
+    "subtitle": "أدخل بيانات الدخول لإجراء فحص الأسطح ومراجعة السجلات.",
+    "signingIn": "جارٍ تسجيل الدخول...",
+    "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "forbidden": "ليست لديك صلاحية عرض هذا الفحص.",
+    "sessionExpired": "انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.",
+    "demoAccounts": "حسابات تجريبية محلية",
+    "scopeInspector": "فحوصاته الخاصة فقط",
+    "scopeSupervisor": "جميع الفحوصات"
   },
   "errors": {
     "unsupportedFormat": "صيغة الصورة غير مدعومة.",

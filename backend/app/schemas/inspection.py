@@ -52,6 +52,7 @@ class InspectionSummaryItem(BaseModel):
     defect_count: int = Field(ge=0)
     model_version: str | None = None
     image_url: str | None = None
+    owner_username: str | None = None
 
 
 class InspectionListResponse(BaseModel):

@@ -3,12 +3,17 @@ import logging
 from contextlib import asynccontextmanager
 import torch
 
-from fastapi import FastAPI, HTTPException, Query, Request, UploadFile
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 
 from ml.inference import load_detector, predict_image
+from backend.app.schemas.auth import (
+    LoginRequest,
+    TokenResponse,
+    UserProfile,
+)
 from backend.app.schemas.inspection import (
     Detection,
     InspectionDetailResponse,
@@ -23,8 +28,17 @@ from backend.app.db.repository import (
     create_inspection,
     get_inspection,
     get_inspections,
+    get_user_by_username,
 )
+from backend.app.db.seed import ensure_default_users
 from backend.app.db.session import SessionLocal
+from backend.app.services.auth import (
+    AuthenticatedUser,
+    create_access_token,
+    ensure_inspection_access,
+    get_current_user,
+    verify_password,
+)
 from backend.app.services.image_validation import validate_image_upload
 from backend.app.services.verdict import determine_verdict
 from backend.app.config import CORS_ORIGINS, MODEL_VERSION
@@ -47,6 +61,10 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    with SessionLocal() as session:
+        with session.begin():
+            ensure_default_users(session)
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     app.state.detector = load_detector(device)
     print(f"Detector loaded on {device}", flush=True)
@@ -76,8 +94,55 @@ def health(request: Request):
     }
 
 
+@app.post("/auth/login", response_model=TokenResponse)
+def login(payload: LoginRequest):
+    username = payload.username.strip()
+    with SessionLocal() as session:
+        user = get_user_by_username(session, username)
+
+    if user is None or not verify_password(payload.password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid username or password.",
+        )
+
+    token = create_access_token(
+        user_id=user.id,
+        username=user.username,
+        role=user.role,
+    )
+    return TokenResponse(
+        access_token=token,
+        user=UserProfile(
+            id=user.id,
+            username=user.username,
+            role=user.role,
+        ),
+    )
+
+
+@app.get("/auth/me", response_model=UserProfile)
+def read_current_user(
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    return UserProfile(
+        id=current_user.id,
+        username=current_user.username,
+        role=current_user.role,
+    )
+
+
 @app.post("/inspect", response_model=SavedInspectionResponse)
-def inspect(request: Request, file: UploadFile):
+def inspect(
+    request: Request,
+    file: UploadFile,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    owner_id = (
+        current_user.id
+        if isinstance(current_user, AuthenticatedUser)
+        else None
+    )
     with validate_image_upload(file) as image:
         width, height = image.size
 
@@ -122,6 +187,7 @@ def inspect(request: Request, file: UploadFile):
                     image_path=image_path,
                     verdict=decision.verdict,
                     model_version=MODEL_VERSION,
+                    user_id=owner_id,
                 )
 
                 response = SavedInspectionResponse(
@@ -192,6 +258,7 @@ def _summary_fields(inspection, detections: list[Detection]) -> dict:
         if inspection.image_path
         else None
     )
+    owner = getattr(inspection, "user", None)
     return {
         "inspection_id": inspection.id,
         "created_at": inspection.created_at,
@@ -201,6 +268,7 @@ def _summary_fields(inspection, detections: list[Detection]) -> dict:
         "defect_count": defect_count,
         "model_version": inspection.model_version,
         "image_url": image_url,
+        "owner_username": owner.username if owner is not None else None,
     }
 
 
@@ -208,10 +276,19 @@ def _summary_fields(inspection, detections: list[Detection]) -> dict:
 def list_inspections(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=100),
+    current_user: AuthenticatedUser = Depends(get_current_user),
 ):
+    scoped_user_id = (
+        None if current_user.role == "supervisor" else current_user.id
+    )
     with SessionLocal() as session:
-        records = get_inspections(session, skip=skip, limit=limit)
-        total = count_inspections(session)
+        records = get_inspections(
+            session,
+            skip=skip,
+            limit=limit,
+            user_id=scoped_user_id,
+        )
+        total = count_inspections(session, user_id=scoped_user_id)
         items = [
             InspectionSummaryItem(
                 **_summary_fields(record, _serialize_detections(record))
@@ -223,7 +300,10 @@ def list_inspections(
 
 
 @app.get("/inspections/{inspection_id}", response_model=InspectionDetailResponse)
-def get_inspection_detail(inspection_id: int):
+def get_inspection_detail(
+    inspection_id: int,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
     if inspection_id <= 0:
         raise HTTPException(status_code=404, detail="Inspection not found.")
 
@@ -232,6 +312,7 @@ def get_inspection_detail(inspection_id: int):
         if record is None:
             raise HTTPException(status_code=404, detail="Inspection not found.")
 
+        ensure_inspection_access(record, current_user)
         detections = _serialize_detections(record)
         return InspectionDetailResponse(
             **_summary_fields(record, detections),
@@ -240,7 +321,10 @@ def get_inspection_detail(inspection_id: int):
 
 
 @app.get("/inspections/{inspection_id}/image")
-def get_inspection_image(inspection_id: int):
+def get_inspection_image(
+    inspection_id: int,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
     if inspection_id <= 0:
         raise HTTPException(status_code=404, detail="Inspection image not found.")
 
@@ -248,6 +332,7 @@ def get_inspection_image(inspection_id: int):
         record = get_inspection(session, inspection_id)
         if record is None or not record.image_path:
             raise HTTPException(status_code=404, detail="Inspection image not found.")
+        ensure_inspection_access(record, current_user)
         relative_path = record.image_path
 
     try:

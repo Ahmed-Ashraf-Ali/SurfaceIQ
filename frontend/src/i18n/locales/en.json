@@ -1,4 +1,18 @@
 {
+  "sidebar": {
+    "expand": "Expand sidebar",
+    "collapse": "Collapse sidebar",
+    "open": "Open navigation",
+    "close": "Close navigation"
+  },
+  "pages": {
+    "inspectionDetails": "Inspection Details",
+    "notFound": "Page Not Found",
+    "notFoundDescription": "The page you requested does not exist.",
+    "returnHome": "Return to New Inspection",
+    "underDevelopment": "This section is under development.",
+    "mainNavigation": "Main navigation"
+  },
   "app": {
     "name": "SurfaceIQ",
     "subtitle": "AI-Powered Visual Quality Inspection",

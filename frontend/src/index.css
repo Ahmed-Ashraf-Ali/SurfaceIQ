@@ -281,3 +281,193 @@ html[lang="ar"] .language-option {
     padding: 10px 12px;
   }
 }
+
+/* ========================================
+   Routing Layout
+   ======================================== */
+
+.routing-layout {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+}
+
+.routing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 20px;
+  padding: 20px 32px;
+
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.routing-brand {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.routing-brand span {
+  color: var(--primary);
+}
+
+.routing-navigation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.routing-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+
+  border-radius: 10px;
+  color: var(--muted);
+
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.routing-link:hover {
+  background: var(--background);
+  color: var(--text);
+}
+
+.routing-link.active {
+  color: white;
+  background: #2563eb;
+}
+
+.routing-link:focus-visible,
+.route-home-link:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.routing-content {
+  padding: 32px;
+}
+
+.route-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 20px;
+
+  max-width: 760px;
+  margin: 40px auto;
+  padding: 48px 24px;
+
+  text-align: center;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.route-page h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.route-page h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.route-page p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.route-icon {
+  color: var(--primary);
+}
+
+.route-error-icon {
+  color: var(--warning);
+}
+
+.route-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  gap: 16px;
+  padding-top: 24px;
+
+  border-top: 1px solid var(--border);
+}
+
+.route-home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+  padding: 12px 20px;
+
+  background: #2563eb;
+  color: white;
+  border-radius: 10px;
+
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.route-home-link:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 640px) {
+  .routing-header {
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .routing-navigation {
+    justify-content: center;
+  }
+
+  .routing-link {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .routing-content {
+    padding: 16px;
+  }
+
+  .route-page {
+    margin: 16px auto;
+    padding: 32px 12px;
+  }
+
+  .route-page h1 {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .routing-link {
+    transition: none;
+  }
+}

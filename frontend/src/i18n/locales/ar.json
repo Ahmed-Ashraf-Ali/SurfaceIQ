@@ -1,4 +1,18 @@
 {
+  "sidebar": {
+    "expand": "توسيع القائمة الجانبية",
+    "collapse": "طي القائمة الجانبية",
+    "open": "فتح قائمة التنقل",
+    "close": "إغلاق قائمة التنقل"
+  },
+  "pages": {
+    "inspectionDetails": "تفاصيل الفحص",
+    "notFound": "الصفحة غير موجودة",
+    "notFoundDescription": "الصفحة التي طلبتها غير موجودة.",
+    "returnHome": "العودة إلى فحص جديد",
+    "underDevelopment": "هذا القسم قيد التطوير.",
+    "mainNavigation": "التنقل الرئيسي"
+  },
   "app": {
     "name": "SurfaceIQ",
     "subtitle": "الفحص البصري للجودة بالذكاء الاصطناعي",

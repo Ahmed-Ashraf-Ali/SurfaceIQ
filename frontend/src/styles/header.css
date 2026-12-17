@@ -1,0 +1,243 @@
+/* ========================================
+   Dashboard Header
+   ======================================== */
+
+.dashboard-header {
+  position: sticky;
+  top: 0;
+
+  z-index: 15;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  min-height: 76px;
+  padding: 14px 32px;
+
+  background: var(--surface);
+
+  border-bottom: 1px solid var(--border);
+}
+
+/* ========================================
+   Page Title
+   ======================================== */
+
+.header-title-area {
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+}
+
+.header-page-title {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   Header Actions
+   ======================================== */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  gap: 12px;
+}
+
+.header-divider {
+  width: 1px;
+  height: 24px;
+
+  background: var(--border);
+}
+
+/* ========================================
+   Header Controls
+   ======================================== */
+
+.header-control {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-width: 44px;
+  min-height: 44px;
+
+  padding: 10px 12px;
+
+  border-radius: 10px;
+
+  background: transparent;
+
+  color: var(--text);
+
+  cursor: pointer;
+
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.header-control:hover {
+  background: var(--background);
+  color: var(--primary);
+}
+
+.header-control:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.header-control svg {
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.header-control-label {
+  font-size: 14px;
+  font-weight: 600;
+
+  letter-spacing: 0.3px;
+
+  pointer-events: none;
+}
+
+/* ========================================
+   Native Select
+   ======================================== */
+
+.header-native-select {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  opacity: 0;
+
+  cursor: pointer;
+}
+
+.header-native-select option {
+  background: var(--surface);
+  color: var(--text);
+
+  font-family: inherit;
+  font-size: 15px;
+}
+
+/* ========================================
+   Arabic Support
+   ======================================== */
+
+html[lang="ar"] .header-page-title {
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* ========================================
+   Tablet Layout
+   ======================================== */
+
+@media (max-width: 1024px) {
+  .dashboard-header {
+    padding-inline: 24px;
+  }
+
+  .header-page-title {
+    font-size: 19px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+}
+
+/* ========================================
+   Mobile Layout
+   ======================================== */
+
+@media (max-width: 767px) {
+  .dashboard-header {
+    min-height: 64px;
+
+    gap: 10px;
+
+    padding: 10px 16px;
+  }
+
+  .header-page-title {
+    font-size: 17px;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .header-control {
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .header-control-label {
+    font-size: 13px;
+  }
+
+  .header-divider {
+    height: 20px;
+  }
+}
+
+/* ========================================
+   Small Mobile Layout
+   ======================================== */
+
+@media (max-width: 380px) {
+  .dashboard-header {
+    padding-inline: 10px;
+  }
+
+  .header-page-title {
+    font-size: 16px;
+  }
+
+  .header-control {
+    padding-inline: 6px;
+  }
+
+  .header-divider {
+    display: none;
+  }
+
+  .header-control .lucide-chevron-down {
+    display: none;
+  }
+}
+
+/* ========================================
+   Accessibility
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .header-control {
+    transition: none;
+  }
+}

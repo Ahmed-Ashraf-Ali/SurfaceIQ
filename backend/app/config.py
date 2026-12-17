@@ -64,3 +64,18 @@ INSPECTION_STORAGE_DIR = STORAGE_ROOT / "inspections"
 
 # Active detector version
 MODEL_VERSION = "epoch26_edge_weight_3"
+
+# Frontend / CORS configuration
+_raw_cors = os.getenv(
+    "CORS_ORIGINS",
+    "http://127.0.0.1:5173,http://localhost:5173",
+)
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in _raw_cors.split(",")
+    if origin.strip()
+]
+
+# OpenAI configuration (optional; detection works without it)
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna").strip()

@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 import torch
 
 from fastapi import FastAPI, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 
 
 from ml.inference import load_detector, predict_image
@@ -16,7 +17,7 @@ from backend.app.db.repository import create_inspection
 from backend.app.db.session import SessionLocal
 from backend.app.services.image_validation import validate_image_upload
 from backend.app.services.verdict import determine_verdict
-from backend.app.config import MODEL_VERSION
+from backend.app.config import CORS_ORIGINS, MODEL_VERSION
 
 from backend.app.services.image_storage import (
     save_inspection_image,
@@ -38,6 +39,23 @@ async def lifespan(app: FastAPI):
         del app.state.detector
 
 app = FastAPI(title="Sheet Metal Inspection", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+def health(request: Request):
+    return {
+        "status": "ok",
+        "model_loaded": getattr(request.app.state, "detector", None) is not None,
+        "model_version": MODEL_VERSION,
+    }
 
 
 @app.post("/inspect", response_model=SavedInspectionResponse)

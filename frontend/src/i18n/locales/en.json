@@ -81,11 +81,13 @@
   },
   "assistant": {
     "title": "SOP Assistant",
+    "description": "Generate an on-demand explanation grounded in sample SOP documents.",
     "generate": "Generate Explanation",
     "generating": "Generating explanation...",
     "sources": "SOP References",
     "unavailable": "Explanation service is currently unavailable.",
-    "noEvidence": "No relevant SOP guidance was found."
+    "noEvidence": "No relevant SOP guidance was found.",
+    "sampleNotice": "Grounded in sample SOPs (example limits only)."
   },
   "auth": {
     "login": "Log In",

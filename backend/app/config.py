@@ -79,6 +79,13 @@ CORS_ORIGINS = [
 # OpenAI configuration (optional; detection works without it)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna").strip()
+OPENAI_EMBEDDING_MODEL = os.getenv(
+    "OPENAI_EMBEDDING_MODEL",
+    "text-embedding-3-small",
+).strip()
+
+# SOP knowledge base directory
+SOP_DIR = PROJECT_ROOT / "sops"
 
 # Auth configuration
 AUTH_SECRET_KEY = os.getenv(

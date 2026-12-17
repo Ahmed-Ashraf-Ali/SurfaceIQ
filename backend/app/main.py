@@ -14,6 +14,10 @@ from backend.app.schemas.auth import (
     TokenResponse,
     UserProfile,
 )
+from backend.app.schemas.explanation import (
+    ExplainRequest,
+    ExplanationResponse,
+)
 from backend.app.schemas.inspection import (
     Detection,
     InspectionDetailResponse,
@@ -40,6 +44,10 @@ from backend.app.services.auth import (
     verify_password,
 )
 from backend.app.services.image_validation import validate_image_upload
+from backend.app.services.sop_explainer import (
+    SopUnavailableError,
+    generate_sop_explanation,
+)
 from backend.app.services.verdict import determine_verdict
 from backend.app.config import CORS_ORIGINS, MODEL_VERSION
 
@@ -351,3 +359,48 @@ def get_inspection_image(
         "application/octet-stream",
     )
     return FileResponse(path=file_path, media_type=media_type)
+
+
+@app.post(
+    "/inspections/{inspection_id}/explain",
+    response_model=ExplanationResponse,
+)
+def explain_inspection(
+    inspection_id: int,
+    payload: ExplainRequest | None = None,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    if inspection_id <= 0:
+        raise HTTPException(status_code=404, detail="Inspection not found.")
+
+    language = payload.language if payload is not None else "en"
+
+    with SessionLocal() as session:
+        record = get_inspection(session, inspection_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="Inspection not found.")
+
+        ensure_inspection_access(record, current_user)
+        detections = _serialize_detections(record)
+        verdict = record.verdict or determine_verdict(detections).verdict
+
+    try:
+        generated = generate_sop_explanation(
+            verdict=verdict,
+            detections=detections,
+            language=language,
+        )
+    except SopUnavailableError as error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(error),
+        ) from error
+
+    return ExplanationResponse(
+        inspection_id=inspection_id,
+        language=language,
+        model=generated.model,
+        explanation=generated.explanation,
+        sources=generated.sources,
+        grounded=generated.grounded,
+    )

@@ -34,6 +34,10 @@ function mapInspectionErrorKey(status, detail = "", fallbackKey = "errors.inspec
     return "errors.corruptedImage";
   }
 
+  if (status === 503) {
+    return "assistant.unavailable";
+  }
+
   if (status === 500) {
     if (normalized.includes("uncertain")) {
       return "errors.saveUncertain";
@@ -56,12 +60,15 @@ export class InspectionApiError extends Error {
   }
 }
 
-async function requestJson(path, { method = "GET", body, signal, fallbackErrorKey }) {
+async function requestJson(
+  path,
+  { method = "GET", body, headers = {}, signal, fallbackErrorKey },
+) {
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
-      headers: getAuthHeaders(),
+      headers: getAuthHeaders(headers),
       body,
       signal,
     });
@@ -161,6 +168,22 @@ export async function getInspectionById(inspectionId, { signal } = {}) {
     {
       signal,
       fallbackErrorKey: "errors.detailsLoadFailed",
+    },
+  );
+}
+
+export async function explainInspection(
+  inspectionId,
+  { language = "en", signal } = {},
+) {
+  return requestJson(
+    `/inspections/${encodeURIComponent(inspectionId)}/explain`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language }),
+      signal,
+      fallbackErrorKey: "assistant.unavailable",
     },
   );
 }

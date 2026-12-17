@@ -5,6 +5,7 @@ import { AlertCircle } from "lucide-react";
 import ImageDropzone from "../components/inspection/ImageDropzone";
 import InspectionCanvas from "../components/inspection/InspectionCanvas";
 import InspectionSummary from "../components/inspection/InspectionSummary";
+import SopAssistantCard from "../components/inspection/SopAssistantCard";
 import { inspectImage, InspectionApiError } from "../api/inspections";
 import { validateImageFile } from "../utils/imageValidation";
 
@@ -112,12 +113,18 @@ export default function InspectionPage() {
             onHoverDetection={setHighlightedIndex}
           />
 
-          <InspectionSummary
-            result={result}
-            isAnalyzing={isAnalyzing}
-            highlightedIndex={highlightedIndex}
-            onHoverDetection={setHighlightedIndex}
-          />
+          <div className="flex flex-col gap-5">
+            <InspectionSummary
+              result={result}
+              isAnalyzing={isAnalyzing}
+              highlightedIndex={highlightedIndex}
+              onHoverDetection={setHighlightedIndex}
+            />
+
+            {result?.inspection_id && (
+              <SopAssistantCard inspectionId={result.inspection_id} />
+            )}
+          </div>
         </div>
       )}
     </section>

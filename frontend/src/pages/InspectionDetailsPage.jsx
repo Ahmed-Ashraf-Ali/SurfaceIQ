@@ -6,6 +6,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, ImageOff } from "lucide-react";
 import NotFoundPage from "./NotFoundPage";
 import InspectionCanvas from "../components/inspection/InspectionCanvas";
 import InspectionSummary from "../components/inspection/InspectionSummary";
+import SopAssistantCard from "../components/inspection/SopAssistantCard";
 import { useAuthorizedImageUrl } from "../hooks/useAuthorizedImageUrl";
 import {
   getInspectionById,
@@ -160,12 +161,16 @@ export default function InspectionDetailsPage() {
             </div>
           )}
 
-          <InspectionSummary
-            result={inspection}
-            showDetailsLink={false}
-            highlightedIndex={highlightedIndex}
-            onHoverDetection={setHighlightedIndex}
-          />
+          <div className="flex flex-col gap-5">
+            <InspectionSummary
+              result={inspection}
+              showDetailsLink={false}
+              highlightedIndex={highlightedIndex}
+              onHoverDetection={setHighlightedIndex}
+            />
+
+            <SopAssistantCard inspectionId={inspection.inspection_id} />
+          </div>
         </div>
       ) : null}
     </section>

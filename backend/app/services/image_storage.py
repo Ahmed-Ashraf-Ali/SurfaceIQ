@@ -54,8 +54,8 @@ def save_inspection_image(file: UploadFile) -> str:
     return destination.relative_to(STORAGE_ROOT).as_posix()
 
 
-def delete_inspection_image(relative_path: str) -> None:
-    """Remove a stored inspection image within the inspection directory."""
+def resolve_inspection_image(relative_path: str) -> Path:
+    """Validate and resolve a stored inspection image path inside storage."""
 
     path = Path(relative_path)
 
@@ -72,4 +72,11 @@ def delete_inspection_image(relative_path: str) -> None:
     if destination.suffix.lower() not in ALLOWED_IMAGE_FORMATS:
         raise ValueError("Invalid inspection image extension.")
 
+    return destination
+
+
+def delete_inspection_image(relative_path: str) -> None:
+    """Remove a stored inspection image within the inspection directory."""
+
+    destination = resolve_inspection_image(relative_path)
     destination.unlink(missing_ok=True)

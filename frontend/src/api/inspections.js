@@ -84,3 +84,92 @@ export async function inspectImage(file) {
 
   return payload;
 }
+
+export function getInspectionImageUrl(imagePath) {
+  if (!imagePath) {
+    return "";
+  }
+  if (/^https?:\/\//i.test(imagePath)) {
+    return imagePath;
+  }
+  const normalized = imagePath.startsWith("/") ? imagePath : `/${imagePath}`;
+  return `${API_BASE_URL}${normalized}`;
+}
+
+export async function listInspections({
+  skip = 0,
+  limit = 50,
+  signal,
+} = {}) {
+  let response;
+  try {
+    response = await fetch(
+      `${API_BASE_URL}/inspections?skip=${encodeURIComponent(skip)}&limit=${encodeURIComponent(limit)}`,
+      { signal },
+    );
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw error;
+    }
+    throw new InspectionApiError(
+      "errors.serverUnavailable",
+      null,
+      error?.message || "",
+    );
+  }
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    const detail = typeof payload?.detail === "string" ? payload.detail : "";
+    throw new InspectionApiError(
+      "errors.historyLoadFailed",
+      response.status,
+      detail,
+    );
+  }
+
+  return payload;
+}
+
+export async function getInspectionById(inspectionId, { signal } = {}) {
+  let response;
+  try {
+    response = await fetch(
+      `${API_BASE_URL}/inspections/${encodeURIComponent(inspectionId)}`,
+      { signal },
+    );
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw error;
+    }
+    throw new InspectionApiError(
+      "errors.serverUnavailable",
+      null,
+      error?.message || "",
+    );
+  }
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    const detail = typeof payload?.detail === "string" ? payload.detail : "";
+    throw new InspectionApiError(
+      "errors.detailsLoadFailed",
+      response.status,
+      detail,
+    );
+  }
+
+  return payload;
+}

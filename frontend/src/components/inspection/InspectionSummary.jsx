@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, AlertTriangle, Clock, ArrowUpRight, ArrowUpLeft } from "lucide-react";
 
+import { formatInspectionDate } from "../../utils/formatters";
+
 const LABEL_BADGE_COLORS = {
   scratch: "var(--scratch)",
   dent: "var(--dent)",
@@ -9,7 +11,8 @@ const LABEL_BADGE_COLORS = {
 
 export default function InspectionSummary({
   result,
-  isAnalyzing,
+  isAnalyzing = false,
+  showDetailsLink = true,
   highlightedIndex,
   onHoverDetection,
 }) {
@@ -47,7 +50,7 @@ export default function InspectionSummary({
           {t("inspection.results")}
         </h2>
 
-        {result.inspection_id && (
+        {showDetailsLink && result.inspection_id && (
           <Link
             to={`/history/${result.inspection_id}`}
             className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline"
@@ -108,6 +111,28 @@ export default function InspectionSummary({
             </bdi>
           </dd>
         </div>
+
+        {result.model_version && (
+          <div className="col-span-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
+            <dt className="text-xs text-[var(--muted)]">
+              {t("inspection.modelVersion")}
+            </dt>
+            <dd className="mt-1 font-semibold text-[var(--text)]">
+              <bdi dir="ltr">{result.model_version}</bdi>
+            </dd>
+          </div>
+        )}
+
+        {result.created_at && (
+          <div className="col-span-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
+            <dt className="text-xs text-[var(--muted)]">
+              {t("inspection.inspectionDate")}
+            </dt>
+            <dd className="mt-1 font-semibold text-[var(--text)]">
+              {formatInspectionDate(result.created_at, i18n.resolvedLanguage)}
+            </dd>
+          </div>
+        )}
       </dl>
 
       {/* Detections list */}

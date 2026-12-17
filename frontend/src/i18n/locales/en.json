@@ -103,6 +103,18 @@
     "serverUnavailable": "Unable to connect to the inspection server.",
     "inspectionFailed": "The inspection could not be completed.",
     "saveFailed": "Unable to save the inspection.",
-    "saveUncertain": "Inspection save status is uncertain. Verify before retrying."
+    "saveUncertain": "Inspection save status is uncertain. Verify before retrying.",
+    "historyLoadFailed": "Unable to load inspection history.",
+    "detailsLoadFailed": "Unable to load inspection details."
+  },
+  "history": {
+    "emptyTitle": "No inspections yet",
+    "emptyDescription": "Run your first surface inspection to see saved results here.",
+    "startFirst": "Start New Inspection",
+    "totalRecords": "Total inspections",
+    "filterAll": "All",
+    "notFound": "Inspection record not found.",
+    "backToHistory": "Back to Inspection History",
+    "imageUnavailable": "Stored image is unavailable for this inspection."
   }
 }

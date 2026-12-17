@@ -3,17 +3,27 @@ import logging
 from contextlib import asynccontextmanager
 import torch
 
-from fastapi import FastAPI, HTTPException, Request, UploadFile
+from fastapi import FastAPI, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 
 from ml.inference import load_detector, predict_image
 from backend.app.schemas.inspection import (
+    Detection,
+    InspectionDetailResponse,
+    InspectionListResponse,
     InspectionResponse,
+    InspectionSummaryItem,
     SavedInspectionResponse,
 )
 
-from backend.app.db.repository import create_inspection
+from backend.app.db.repository import (
+    count_inspections,
+    create_inspection,
+    get_inspection,
+    get_inspections,
+)
 from backend.app.db.session import SessionLocal
 from backend.app.services.image_validation import validate_image_upload
 from backend.app.services.verdict import determine_verdict
@@ -22,7 +32,15 @@ from backend.app.config import CORS_ORIGINS, MODEL_VERSION
 from backend.app.services.image_storage import (
     save_inspection_image,
     delete_inspection_image,
+    resolve_inspection_image,
 )
+
+IMAGE_MEDIA_TYPES = {
+    ".bmp": "image/bmp",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+}
 
 logger = logging.getLogger(__name__)
 
@@ -153,3 +171,98 @@ def inspect(request: Request, file: UploadFile):
         ) from error
 
     return response
+
+
+def _serialize_detections(inspection) -> list[Detection]:
+    return [
+        Detection(
+            label=item.label,
+            score=item.score,
+            bbox_xyxy=(item.x1, item.y1, item.x2, item.y2),
+        )
+        for item in inspection.detections
+    ]
+
+
+def _summary_fields(inspection, detections: list[Detection]) -> dict:
+    defect_count = len(detections)
+    verdict = inspection.verdict or determine_verdict(detections).verdict
+    image_url = (
+        f"/inspections/{inspection.id}/image"
+        if inspection.image_path
+        else None
+    )
+    return {
+        "inspection_id": inspection.id,
+        "created_at": inspection.created_at,
+        "width": inspection.width,
+        "height": inspection.height,
+        "verdict": verdict,
+        "defect_count": defect_count,
+        "model_version": inspection.model_version,
+        "image_url": image_url,
+    }
+
+
+@app.get("/inspections", response_model=InspectionListResponse)
+def list_inspections(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+):
+    with SessionLocal() as session:
+        records = get_inspections(session, skip=skip, limit=limit)
+        total = count_inspections(session)
+        items = [
+            InspectionSummaryItem(
+                **_summary_fields(record, _serialize_detections(record))
+            )
+            for record in records
+        ]
+
+    return InspectionListResponse(items=items, total=total)
+
+
+@app.get("/inspections/{inspection_id}", response_model=InspectionDetailResponse)
+def get_inspection_detail(inspection_id: int):
+    if inspection_id <= 0:
+        raise HTTPException(status_code=404, detail="Inspection not found.")
+
+    with SessionLocal() as session:
+        record = get_inspection(session, inspection_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="Inspection not found.")
+
+        detections = _serialize_detections(record)
+        return InspectionDetailResponse(
+            **_summary_fields(record, detections),
+            detections=detections,
+        )
+
+
+@app.get("/inspections/{inspection_id}/image")
+def get_inspection_image(inspection_id: int):
+    if inspection_id <= 0:
+        raise HTTPException(status_code=404, detail="Inspection image not found.")
+
+    with SessionLocal() as session:
+        record = get_inspection(session, inspection_id)
+        if record is None or not record.image_path:
+            raise HTTPException(status_code=404, detail="Inspection image not found.")
+        relative_path = record.image_path
+
+    try:
+        file_path = resolve_inspection_image(relative_path)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Inspection image not found.",
+        ) from error
+
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Inspection image not found.")
+
+    media_type = IMAGE_MEDIA_TYPES.get(
+        file_path.suffix.lower(),
+        "application/octet-stream",
+    )
+    return FileResponse(path=file_path, media_type=media_type)

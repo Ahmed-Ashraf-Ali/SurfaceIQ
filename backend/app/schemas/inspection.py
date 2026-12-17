@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
@@ -40,3 +41,23 @@ class SavedInspectionResponse(InspectionResponse):
             )
 
         return self
+
+
+class InspectionSummaryItem(BaseModel):
+    inspection_id: int = Field(gt=0)
+    created_at: datetime
+    width: int = Field(gt=0)
+    height: int = Field(gt=0)
+    verdict: Literal["PASS", "DEFECT FOUND"]
+    defect_count: int = Field(ge=0)
+    model_version: str | None = None
+    image_url: str | None = None
+
+
+class InspectionListResponse(BaseModel):
+    items: list[InspectionSummaryItem]
+    total: int = Field(ge=0)
+
+
+class InspectionDetailResponse(InspectionSummaryItem):
+    detections: list[Detection]

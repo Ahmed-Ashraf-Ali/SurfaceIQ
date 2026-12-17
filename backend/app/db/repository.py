@@ -1,5 +1,6 @@
 
-from sqlalchemy.orm import Session
+from sqlalchemy import func
+from sqlalchemy.orm import Session, selectinload
 
 from backend.app.db.models import Inspection, Detection
 
@@ -42,7 +43,12 @@ def get_inspection(
     session: Session,
     inspection_id: int,
 ) -> Inspection | None:
-    return session.get(Inspection, inspection_id)
+    return (
+        session.query(Inspection)
+        .options(selectinload(Inspection.detections))
+        .filter(Inspection.id == inspection_id)
+        .first()
+    )
 
 
 def get_inspections(
@@ -52,8 +58,13 @@ def get_inspections(
 ) -> list[Inspection]:
     return (
         session.query(Inspection)
-        .order_by(Inspection.created_at.desc())
+        .options(selectinload(Inspection.detections))
+        .order_by(Inspection.created_at.desc(), Inspection.id.desc())
         .offset(skip)
         .limit(limit)
         .all()
     )
+
+
+def count_inspections(session: Session) -> int:
+    return int(session.query(func.count(Inspection.id)).scalar() or 0)

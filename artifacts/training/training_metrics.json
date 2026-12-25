@@ -1,0 +1,95 @@
+{
+  "best_epoch": 5,
+  "best_score": 0.2998,
+  "checkpoint": "C:\\Users\\pc\\Desktop\\New folder (3) - Copy\\sheet-metal-inspection\\artifacts\\training\\best_hi_res.pth",
+  "history": [
+    {
+      "epoch": 1,
+      "lr": 0.000241,
+      "train_loss": 0.4916,
+      "val_map": 0.3256,
+      "val_map50": 0.5527,
+      "scratch_ap": 0.4951,
+      "dent_ap": 0.1561,
+      "selection_score": 0.2408,
+      "seconds": 47.7
+    },
+    {
+      "epoch": 2,
+      "lr": 0.000215,
+      "train_loss": 0.402,
+      "val_map": 0.356,
+      "val_map50": 0.5949,
+      "scratch_ap": 0.5106,
+      "dent_ap": 0.2014,
+      "selection_score": 0.2787,
+      "seconds": 45.2
+    },
+    {
+      "epoch": 3,
+      "lr": 0.000176,
+      "train_loss": 0.4147,
+      "val_map": 0.3666,
+      "val_map50": 0.5938,
+      "scratch_ap": 0.5148,
+      "dent_ap": 0.2183,
+      "selection_score": 0.2924,
+      "seconds": 51.8
+    },
+    {
+      "epoch": 4,
+      "lr": 0.00013,
+      "train_loss": 0.4,
+      "val_map": 0.3721,
+      "val_map50": 0.616,
+      "scratch_ap": 0.5202,
+      "dent_ap": 0.2239,
+      "selection_score": 0.298,
+      "seconds": 43.1
+    },
+    {
+      "epoch": 5,
+      "lr": 8.4e-05,
+      "train_loss": 0.3583,
+      "val_map": 0.3738,
+      "val_map50": 0.6119,
+      "scratch_ap": 0.5218,
+      "dent_ap": 0.2258,
+      "selection_score": 0.2998,
+      "seconds": 56.0
+    },
+    {
+      "epoch": 6,
+      "lr": 4.5e-05,
+      "train_loss": 0.3702,
+      "val_map": 0.3666,
+      "val_map50": 0.6075,
+      "scratch_ap": 0.5265,
+      "dent_ap": 0.2068,
+      "selection_score": 0.2867,
+      "seconds": 58.6
+    },
+    {
+      "epoch": 7,
+      "lr": 1.9e-05,
+      "train_loss": 0.3765,
+      "val_map": 0.3658,
+      "val_map50": 0.6052,
+      "scratch_ap": 0.5197,
+      "dent_ap": 0.2119,
+      "selection_score": 0.2889,
+      "seconds": 59.3
+    },
+    {
+      "epoch": 8,
+      "lr": 1e-05,
+      "train_loss": 0.3725,
+      "val_map": 0.3706,
+      "val_map50": 0.6163,
+      "scratch_ap": 0.5195,
+      "dent_ap": 0.2217,
+      "selection_score": 0.2961,
+      "seconds": 59.3
+    }
+  ]
+}

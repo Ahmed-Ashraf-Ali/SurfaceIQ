@@ -22,7 +22,7 @@ def replace_batch_norm(module):
             replace_batch_norm(child)
 
 
-def build_model(pretrained=True):
+def build_model(pretrained=True, min_size=800, max_size=1333):
     weights = (
         FasterRCNN_MobileNet_V3_Large_FPN_Weights.DEFAULT
         if pretrained
@@ -33,6 +33,8 @@ def build_model(pretrained=True):
         weights=weights,
         weights_backbone=None,
         rpn_score_thresh=0.0,
+        min_size=min_size,
+        max_size=max_size,
     )
 
     if not pretrained:

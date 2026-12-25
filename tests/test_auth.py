@@ -35,6 +35,10 @@ class TestAuthServiceAndRoutes(unittest.TestCase):
         with self.assertRaises(ValueError):
             decode_access_token(tampered)
 
+        tampered_payload = ("A" if token[0] != "A" else "B") + token[1:]
+        with self.assertRaises(ValueError):
+            decode_access_token(tampered_payload)
+
     def test_expired_token_rejected(self):
         expired = create_access_token(
             user_id=5,

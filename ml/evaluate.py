@@ -166,8 +166,10 @@ def inspect_class_confidence(model, data_loader, device, class_id, class_name, t
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--checkpoint", default="epoch26_edge_weight_3.pth")
+    parser.add_argument("--checkpoint", default="best_improved.pth")
     parser.add_argument("--split", choices=("val", "test"), default="val")
+    parser.add_argument("--min-size", type=int, default=800)
+    parser.add_argument("--max-size", type=int, default=1333)
     parser.add_argument("--diagnostics", action="store_true")
     args = parser.parse_args()
 
@@ -191,8 +193,14 @@ if __name__ == "__main__":
         "cuda" if torch.cuda.is_available() else "cpu"
     )
 
-    model = build_model().to(device)
-    checkpoint_path = project_root / "artifacts" / "detector" / args.checkpoint
+    model = build_model(
+        pretrained=False,
+        min_size=args.min_size,
+        max_size=args.max_size,
+    ).to(device)
+    checkpoint_path = Path(args.checkpoint)
+    if not checkpoint_path.is_file():
+        checkpoint_path = project_root / "artifacts" / "detector" / args.checkpoint
 
     print("Loading checkpoint:", checkpoint_path.resolve())
 
@@ -219,7 +227,7 @@ if __name__ == "__main__":
 
     actual_size = prepared_images.image_sizes[0]
     print("Detector input before evaluation (H, W):", actual_size)
-    assert min(actual_size) == 800, f"Expected an 800-pixel short side, got {actual_size}"    
+    assert min(actual_size) == args.min_size, f"Expected a {args.min_size}-pixel short side, got {actual_size}"    
     
     results = evaluate_model(
         model,

@@ -118,7 +118,10 @@ def decode_access_token(token: str) -> AuthenticatedUser:
     except Exception as error:
         raise ValueError("Invalid token encoding.") from error
 
-    if not hmac.compare_digest(actual_signature, expected_signature):
+    if not hmac.compare_digest(
+        _b64url_encode(expected_signature),
+        encoded_signature,
+    ):
         raise ValueError("Invalid token signature.")
 
     try:

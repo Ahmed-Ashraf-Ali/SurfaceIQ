@@ -14,8 +14,10 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 
-# Locally generated training trial
+# Locally generated training trials
 /artifacts/training/epoch26_edge_weight_3.pth
+/artifacts/training/best_improved.pth
+/artifacts/training/best_hi_res.pth
 
 # Local inspection dataset
 /data/raw/

@@ -63,7 +63,7 @@ INSPECTION_STORAGE_DIR = STORAGE_ROOT / "inspections"
 
 
 # Active detector version
-MODEL_VERSION = "epoch26_edge_weight_3"
+MODEL_VERSION = "best_improved_v1"
 
 # Frontend / CORS configuration
 _raw_cors = os.getenv(

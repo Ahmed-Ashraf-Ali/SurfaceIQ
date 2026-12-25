@@ -8,10 +8,10 @@ from .model import build_model
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CHECKPOINT = PROJECT_ROOT / "artifacts" / "detector" / "epoch26_edge_weight_3.pth"
+CHECKPOINT = PROJECT_ROOT / "artifacts" / "detector" / "best_improved.pth"
 
 CLASS_NAMES = {1: "scratch", 2: "dent"}
-SCORE_THRESHOLDS = {1: 0.88, 2: 0.24}
+SCORE_THRESHOLDS = {1: 0.86, 2: 0.28}
 
 
 def load_detector(device):
